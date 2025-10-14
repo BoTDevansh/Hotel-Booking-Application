@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -19,14 +20,14 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/bookings")
+@RequestMapping("/booking")
 public class BookedRoomController {
 
     private final BookedRoomService bookedRoomService;
     private final RoomService roomService;
 
     @GetMapping("/all-bookings")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<BookingResponse>> getAllBookings(){
         List<BookingResponse> bookingResponses = new ArrayList<>();
         List<BookedRoom> bookings = bookedRoomService.findAllBookings();
@@ -72,9 +73,9 @@ public class BookedRoomController {
         }
     }
 
-    @DeleteMapping("/booking/{bookingId}/delete")
-    public void cancelBooking(@PathVariable Long bookingId){
-        bookedRoomService.cancelBooking(bookingId);
+    @DeleteMapping("/booking/{confirmationCode}/delete")
+    public void cancelBooking(@PathVariable String confirmationCode, Authentication authentication){
+        bookedRoomService.cancelBooking(confirmationCode,authentication);
     }
 
     private BookingResponse getBookingResponse(BookedRoom booking){

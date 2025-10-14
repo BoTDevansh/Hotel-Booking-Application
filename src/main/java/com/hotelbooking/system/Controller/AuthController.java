@@ -1,7 +1,7 @@
 package com.hotelbooking.system.Controller;
 
-import com.hotelbooking.system.Model.User;
 import com.hotelbooking.system.Request.LoginRequest;
+import com.hotelbooking.system.Request.SignUpRequest;
 import com.hotelbooking.system.Response.JwtResponse;
 import com.hotelbooking.system.Security.Jwt.JwtUtils;
 import com.hotelbooking.system.Security.user.HotelUserDetails;
@@ -29,9 +29,9 @@ public class AuthController {
     private final JwtUtils jwtUtils;
 
     @PostMapping("/signup")
-    public ResponseEntity<?> registerUser(@RequestBody User user){
+    public ResponseEntity<?> registerUser(@Valid @RequestBody SignUpRequest request){
         try {
-            userService.registerUser(user);
+            userService.registerUser(request);
             return ResponseEntity.ok("Registered");
         }
         catch (Exception e){
@@ -42,7 +42,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest request){
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail(),request.getPassword()));
+                new UsernamePasswordAuthenticationToken(request.email(),request.password()));
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String jwt = jwtUtils.getJwtTokenForUser(authentication);
         HotelUserDetails hotelUserDetails = (HotelUserDetails) authentication.getPrincipal();

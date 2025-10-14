@@ -6,8 +6,10 @@ import com.hotelbooking.system.Model.Room;
 import com.hotelbooking.system.Repository.BookedRoomRepository;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -24,8 +26,17 @@ public class BookedRoomServiceImp implements BookedRoomService {
     }
 
     @Override
-    public void cancelBooking(long roomId) {
-        bookedRoomRepository.deleteById(roomId);
+    public void cancelBooking(String confirmationCode, Authentication authentication) {
+        String userEmail = authentication.getName();
+        BookedRoom bookedRoom = findByBookingConfirmationCode(confirmationCode);
+        if (!bookedRoom.getGuestEmail().equals(userEmail)) {
+            throw new RuntimeException("You don't have rights to cancel this booking");
+        }
+        if(!bookedRoom.getCheckInDate().isAfter(LocalDate.now())){
+            throw new RuntimeException("Cancel window is closed");
+        }
+        bookedRoomRepository.delete(bookedRoom);
+
     }
 
     @Override
@@ -34,8 +45,7 @@ public class BookedRoomServiceImp implements BookedRoomService {
             throw new InvalidBookingException("Check-In Date must come before Check-Out Date");
         }
         Room room = roomService.getRoomById(roomId);
-        List<BookedRoom> existingBookings = room.getBookings();
-        if(roomIsAvailable(bookingRequest,existingBookings)){
+        if(bookedRoomRepository.isRoomAvailable(roomId,bookingRequest.getCheckInDate(),bookingRequest.getCheckOutDate())){
             bookingRequest.setBookingConfirmationCode(generateConfirmationCode());
             room.addBooking(bookingRequest);
             bookedRoomRepository.save(bookingRequest);
@@ -43,7 +53,6 @@ public class BookedRoomServiceImp implements BookedRoomService {
         else {
             throw new InvalidBookingException("This room has been booked for this date");
         }
-
         return bookingRequest.getBookingConfirmationCode();
     }
 
@@ -60,14 +69,6 @@ public class BookedRoomServiceImp implements BookedRoomService {
     @Override
     public List<BookedRoom> findBookingByUserEmail(String email) {
         return bookedRoomRepository.findByGuestEmail(email);
-    }
-
-    public boolean roomIsAvailable(BookedRoom bookingRequest, List<BookedRoom> existingBookings){
-        return existingBookings.stream()
-                .noneMatch(existingBooking ->
-                        bookingRequest.getCheckInDate().isBefore(existingBooking.getCheckOutDate()) &&
-                        bookingRequest.getCheckOutDate().isAfter(existingBooking.getCheckInDate()));
-        // requestStart < existingEnd   AND   requestEnd > existingStart
     }
 
     public String generateConfirmationCode(){

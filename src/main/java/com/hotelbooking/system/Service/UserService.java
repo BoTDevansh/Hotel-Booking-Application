@@ -1,18 +1,20 @@
 package com.hotelbooking.system.Service;
 
 import com.hotelbooking.system.Model.User;
+import com.hotelbooking.system.Request.SignUpRequest;
+import com.hotelbooking.system.Response.UserRequest;
 
 import java.util.List;
 
 public interface UserService {
 
-    User registerUser(User user);
+    UserRequest registerUser(SignUpRequest request);
 
-    List<User> getAllUsers();
+    List<UserRequest> getAllUsers();
 
     void deleteUser(String email);
 
-    User getUser(String email);
+    UserRequest getUser(String email);
 
     void deleteUserById(Long id);
 }

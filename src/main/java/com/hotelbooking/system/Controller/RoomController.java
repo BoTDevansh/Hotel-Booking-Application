@@ -35,7 +35,7 @@ public class RoomController {
     private final BookedRoomService bookedRoomService;
 
     @PostMapping("/add/newRoom")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RoomResponse> addNewRoom(@RequestParam("photo")MultipartFile photo,
                                                    @RequestParam("roomType") String roomType,
                                                    @RequestParam("roomPrice")BigDecimal roomPrice) throws IOException, SQLException{
@@ -46,13 +46,13 @@ public class RoomController {
     }
 
     @GetMapping("/room/types")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<String> getAllRoomTypes(){
         return roomService.getAllRoomTypes();
     }
 
     @GetMapping("/all/rooms")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<RoomResponse>> getAllRooms(){
         List<Room> rooms = roomService.getAllRooms();
         List<RoomResponse> roomResponses = new ArrayList<>();
@@ -64,14 +64,14 @@ public class RoomController {
     }
 
     @DeleteMapping("/delete/room/{roomId}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteRoom(@PathVariable("roomId") long roomId){
         roomService.deleteRoom(roomId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @PutMapping("/update/{roomId}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RoomResponse> updateRoom(@PathVariable long roomId,
                                                    @RequestParam(required = false) String roomType,
                                                    @RequestParam(required = false) BigDecimal roomPrice,
@@ -86,7 +86,7 @@ public class RoomController {
     }
 
     @GetMapping("/room/{roomId}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<RoomResponse> getRoomById(@PathVariable("roomId") long roomId){
         Room room = roomService.getRoomById(roomId);
         RoomResponse roomResponse = getRoomResponse(room);
@@ -94,7 +94,7 @@ public class RoomController {
     }
 
     @GetMapping("/available-rooms")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<RoomResponse>> getAvailableRooms(
                                                                 @RequestParam("checkInDate")
                                                                 @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate checkInDate,
@@ -112,7 +112,7 @@ public class RoomController {
     }
 
     @GetMapping("/availableBookings/{roomId}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<BookingResponse>> getAllBookingsByRoomId(@PathVariable long roomId){
         List<BookedRoom> roomBookings = bookedRoomService.findBookingByRoomId(roomId);
         List<BookingResponse> responses = new ArrayList<>();
@@ -125,7 +125,7 @@ public class RoomController {
     }
 
     @GetMapping("/getPhoto/{roomId}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<byte[]> getRoomPhoto(@PathVariable("roomId") long roomId){
         try {
             byte[] photo = roomService.getPhotoByRoomId(roomId);

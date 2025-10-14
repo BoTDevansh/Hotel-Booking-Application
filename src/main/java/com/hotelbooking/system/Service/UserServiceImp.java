@@ -1,11 +1,12 @@
 package com.hotelbooking.system.Service;
 
-import com.hotelbooking.system.Exception.InternalServerException;
 import com.hotelbooking.system.Exception.ResourceNotFoundException;
 import com.hotelbooking.system.Model.Role;
 import com.hotelbooking.system.Model.User;
 import com.hotelbooking.system.Repository.RoleRepository;
 import com.hotelbooking.system.Repository.UserRepository;
+import com.hotelbooking.system.Request.SignUpRequest;
+import com.hotelbooking.system.Response.UserRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,36 +26,42 @@ public class UserServiceImp implements UserService{
 
     @Override
     @Transactional
-    public User registerUser(User user) {
-        if (userRepository.existsByEmail(user.getEmail())){
-            throw new IllegalArgumentException("User already Exists");
+    public UserRequest registerUser(SignUpRequest request) {
+        if (userRepository.existsByEmail(request.email())){
+            throw new IllegalArgumentException("User with email already Exists");
         }
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        if (user.getRoles()==null || user.getRoles().isEmpty()){
-            Role userRole = roleRepository.findByName("USER").orElseThrow(
-                    ()-> new RuntimeException("Default role not found"));
-            user.setRoles(Set.of(userRole));
-        }
-        return userRepository.save(user);
+        User newUser = new User();
+        newUser.setFirstName(request.firstName());
+        newUser.setLastName(request.lastName());
+        newUser.setEmail(request.email());
+        newUser.setPassword(passwordEncoder.encode(request.password()));
+        Role userRole = roleRepository.findByName("USER").orElseThrow(
+                ()-> new RuntimeException("Default role not found"));
+        newUser.setRoles(Set.of(userRole));
+        userRepository.save(newUser);
+        return new UserRequest(newUser);
+
     }
 
     @Override
-    public List<User> getAllUsers() {
-        return userRepository.findAll();
+    public List<UserRequest> getAllUsers() {
+        List<User> users = userRepository.findAll();
+        return users.stream().map(UserRequest::new).toList();
     }
 
     @Override
     @Transactional
     public void deleteUser(String email) {
         User user = userRepository.findByEmail(email).orElseThrow(
-                ()-> new UsernameNotFoundException("User with email : \"+ email +\" doesn't exists"));
+                ()-> new UsernameNotFoundException("User with email : "+ email +" doesn't exists"));
        userRepository.delete(user);
     }
 
     @Override
-    public User getUser(String email) {
-        return userRepository.findByEmail(email).orElseThrow(
+    public UserRequest getUser(String email) {
+        User user = userRepository.findByEmail(email).orElseThrow(
                 ()-> new ResourceNotFoundException("User with email : "+ email+" doesn't exist"));
+        return new UserRequest(user);
     }
 
     @Override
